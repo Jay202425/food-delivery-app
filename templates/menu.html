@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }} - FoodDash{% endblock %}
+
+{% block content %}
+<!-- Restaurant Header -->
+<div class="restaurant-header">
+    <div class="container">
+        <a href="/" style="color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.9rem;display:inline-block;margin-bottom:12px;">
+            <i class="fas fa-arrow-left"></i> Back to Restaurants
+        </a>
+        <h1>{{ restaurant.name }}</h1>
+        <div class="card-meta">
+            <span class="rating"><i class="fas fa-star"></i> {{ restaurant.rating }}</span>
+            <span><i class="fas fa-clock"></i> {{ restaurant.delivery_time }}</span>
+            <span><i class="fas fa-truck"></i> ${{ "%.2f"|format(restaurant.delivery_fee) }} delivery</span>
+            <span class="cuisine-tag" style="background:rgba(255,255,255,0.2);color:white;">{{ restaurant.cuisine }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Menu Category Navigation -->
+<div class="menu-nav">
+    <div class="menu-nav-inner">
+        {% for cat in categories %}
+        <a href="#cat-{{ cat|replace(' ', '-') }}" class="{% if loop.first %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Menu Items -->
+<div class="container">
+    {% for cat in categories %}
+    <div class="menu-section" id="cat-{{ cat|replace(' ', '-') }}">
+        <h2>{{ cat }}</h2>
+        <div class="menu-grid">
+            {% for item in items if item.category == cat %}
+            <div class="menu-item">
+                <div class="menu-item-info">
+                    <div>
+                        <h4>{{ item.name }}</h4>
+                        <p>{{ item.description }}</p>
+                    </div>
+                    <div class="price-row">
+                        <span class="price">${{ "%.2f"|format(item.price) }}</span>
+                        <button class="add-btn" onclick="addToCart({{ item.id }})" title="Add to cart">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                {% if item.image %}
+                <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Highlight active category on scroll
+const sections = document.querySelectorAll('.menu-section');
+const navLinks = document.querySelectorAll('.menu-nav a');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 140) current = s.id;
+    });
+    navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Checkout - FoodDash{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="padding-top:32px;">
+        <a href="/restaurant/{{ restaurant.id }}" style="color:var(--gray-600);text-decoration:none;font-size:0.9rem;">
+            <i class="fas fa-arrow-left"></i> Back to {{ restaurant.name }}
+        </a>
+        <h1 style="font-size:1.8rem;margin-top:12px;">Checkout</h1>
+    </div>
+
+    <div class="checkout-layout">
+        <!-- Delivery Form -->
+        <div>
+            <div style="background:white;border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);">
+                <h3 style="margin-bottom:20px;"><i class="fas fa-map-marker-alt" style="color:var(--primary);"></i> Delivery Details</h3>
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Delivery Address</label>
+                    <textarea id="address" rows="3" placeholder="123 Main St, Apt 4, City, State 12345" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="(555) 123-4567" required>
+                </div>
+
+                <h3 style="margin-top:28px;margin-bottom:16px;"><i class="fas fa-credit-card" style="color:var(--primary);"></i> Payment Method</h3>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <label style="flex:1;min-width:140px;padding:16px;border:2px solid var(--primary);border-radius:var(--radius-sm);cursor:pointer;text-align:center;background:rgba(255,107,53,0.05);">
+                        <input type="radio" name="payment" value="cash" checked style="display:none;">
+                        <i class="fas fa-money-bill-wave" style="font-size:1.5rem;color:var(--success);display:block;margin-bottom:6px;"></i>
+                        <strong>Cash on Delivery</strong>
+                    </label>
+                    <label style="flex:1;min-width:140px;padding:16px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);cursor:pointer;text-align:center;opacity:0.5;">
+                        <input type="radio" name="payment" value="card" disabled style="display:none;">
+                        <i class="fas fa-credit-card" style="font-size:1.5rem;color:var(--secondary);display:block;margin-bottom:6px;"></i>
+                        <strong>Credit Card</strong>
+                        <br><small style="color:var(--gray-500);">Coming soon</small>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+            <p style="color:var(--gray-600);font-size:0.85rem;margin-bottom:16px;">From <strong>{{ restaurant.name }}</strong></p>
+
+            {% for entry in items %}
+            <div class="summary-item">
+                <span>{{ entry.quantity }}x {{ entry.item.name }}</span>
+                <span>${{ "%.2f"|format(entry.subtotal) }}</span>
+            </div>
+            {% endfor %}
+
+            <div class="summary-divider"></div>
+            <div class="summary-item">
+                <span>Subtotal</span>
+                <span>${{ "%.2f"|format(total) }}</span>
+            </div>
+            <div class="summary-item">
+                <span>Delivery Fee</span>
+                <span>${{ "%.2f"|format(delivery_fee) }}</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-total">
+                <span>Total</span>
+                <span>${{ "%.2f"|format(grand_total) }}</span>
+            </div>
+
+            <button class="btn-primary" style="margin-top:20px;" id="placeOrderBtn" onclick="placeOrder()">
+                <i class="fas fa-check-circle"></i> Place Order — ${{ "%.2f"|format(grand_total) }}
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function placeOrder() {
+    const name = document.getElementById('name').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!name || !address || !phone) {
+        showToast('Please fill in all delivery details', true);
+        return;
+    }
+
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Placing Order...';
+
+    fetch('/api/order', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, address, phone})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            showToast(data.error, true);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Place Order';
+            return;
+        }
+        window.location.href = '/order/' + data.order_id;
+    });
+}
+</script>
+{% endblock %}

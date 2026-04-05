@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}FoodDash - Food Delivery{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <h1>Delicious Food,<br>Delivered Fast 🍔</h1>
+        <p>Order from the best local restaurants and get your meal delivered to your doorstep in minutes.</p>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search restaurants or cuisines..." oninput="filterRestaurants()">
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Cuisine filter chips -->
+    <div class="filter-bar">
+        <button class="filter-chip active" onclick="filterByCuisine('all', this)">🍽️ All</button>
+        <button class="filter-chip" onclick="filterByCuisine('American', this)">🍔 American</button>
+        <button class="filter-chip" onclick="filterByCuisine('Italian', this)">🍕 Italian</button>
+        <button class="filter-chip" onclick="filterByCuisine('Japanese', this)">🍣 Japanese</button>
+        <button class="filter-chip" onclick="filterByCuisine('Mexican', this)">🌮 Mexican</button>
+        <button class="filter-chip" onclick="filterByCuisine('Chinese', this)">🥡 Chinese</button>
+        <button class="filter-chip" onclick="filterByCuisine('Indian', this)">🍛 Indian</button>
+    </div>
+
+    <!-- Restaurant Grid -->
+    <h2 class="section-title">Popular Restaurants</h2>
+    <div class="restaurant-grid" id="restaurantGrid">
+        {% for r in restaurants %}
+        <a href="/restaurant/{{ r.id }}" class="restaurant-card" data-cuisine="{{ r.cuisine }}" data-name="{{ r.name }}">
+            <img src="{{ r.image }}" alt="{{ r.name }}" loading="lazy">
+            <div class="card-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <h3>{{ r.name }}</h3>
+                    <span class="cuisine-tag">{{ r.cuisine }}</span>
+                </div>
+                <div class="card-meta">
+                    <span class="rating"><i class="fas fa-star"></i> {{ r.rating }}</span>
+                    <span><i class="fas fa-clock"></i> {{ r.delivery_time }}</span>
+                    <span><i class="fas fa-truck"></i> ${{ "%.2f"|format(r.delivery_fee) }}</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterByCuisine(cuisine, btn) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.restaurant-card').forEach(card => {
+        card.style.display = (cuisine === 'all' || card.dataset.cuisine === cuisine) ? '' : 'none';
+    });
+}
+
+function filterRestaurants() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.restaurant-card').forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const cuisine = card.dataset.cuisine.toLowerCase();
+        card.style.display = (name.includes(q) || cuisine.includes(q)) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}
